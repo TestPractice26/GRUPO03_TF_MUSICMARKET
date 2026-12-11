@@ -1,9 +1,3 @@
-"""Funciones para leer datos por teclado de forma segura.
-
-Responsable: Carlos Cruz.
-"""
-
-
 def pedir_texto(mensaje, obligatorio=True):
     while True:
         valor = input(mensaje).strip()

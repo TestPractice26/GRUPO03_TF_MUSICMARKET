@@ -1,5 +1,3 @@
-"""Funciones auxiliares sin estado.  Responsable: Carlos Cruz."""
-
 import uuid
 from calendar import monthrange
 from datetime import date
