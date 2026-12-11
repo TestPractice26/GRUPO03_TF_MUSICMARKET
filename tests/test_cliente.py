@@ -43,6 +43,16 @@ class TestCliente(unittest.TestCase):
 
 class TestClienteValidaciones(unittest.TestCase):
 
+    def test_reglas_de_validacion_por_campo(self):
+        # Las mismas reglas que usan las pantallas para volver a pedir un dato.
+        Cliente.validar_telefono("987654321")
+        with self.assertRaises(DatoInvalidoError):
+            Cliente.validar_telefono("98765")
+        with self.assertRaises(DatoInvalidoError):
+            Cliente.validar_correo("ana@mail")
+        with self.assertRaises(DatoInvalidoError):
+            Cliente.validar_dni("1234567a")
+
     def test_nombres_solo_letras(self):
         Cliente("12345678", "José Peña", "987654321", "j@mail.com")
         with self.assertRaises(DatoInvalidoError):
@@ -73,6 +83,13 @@ class TestClientesYReportes(PruebaConCSV):
             self.ctrl.registrar("12345678", "Otra", "987654321", "o@mail.com", "")
         self.assertEqual([c.nombres for c in self.ctrl.listar()], ["Ana", "Luis"])
 
+    def test_dni_se_valida_al_inicio(self):
+        with self.assertRaises(RegistroDuplicadoError):
+            self.ctrl.verificar_dni_disponible("12345678")
+        with self.assertRaises(DatoInvalidoError):
+            self.ctrl.verificar_dni_disponible("123")
+        self.ctrl.verificar_dni_disponible("11112222")  # libre: no lanza error
+
     def test_historial_por_cliente_y_fechas(self):
         self.assertEqual(len(self.reportes.historial()), 2)
         self.assertEqual(len(self.reportes.historial(dni="12345678")), 1)
@@ -93,14 +110,6 @@ class TestClientesYReportes(PruebaConCSV):
         deudores = self.reportes.clientes_con_deuda()
         self.assertEqual(deudores[0][0].nombres, "Ana")
         self.assertAlmostEqual(deudores[0][1], 833.33, places=2)
-
-    def test_dni_se_valida_al_inicio(self):
-        with self.assertRaises(DatoInvalidoError):
-            self.ctrl.verificar_dni_disponible("123")
-        with self.assertRaises(RegistroDuplicadoError):
-            self.ctrl.verificar_dni_disponible("12345678")
-
-    
 
 
 if __name__ == "__main__":

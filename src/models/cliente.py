@@ -9,13 +9,9 @@ from src.utils.excepciones import DatoInvalidoError
 class Cliente:
 
     def __init__(self, dni, nombres, telefono, correo, direccion=""):
-        if len(dni) != 8 or not dni.isdigit():
-            raise DatoInvalidoError("El DNI debe tener 8 dígitos.")
+        Cliente.validar_dni(dni)
         nombres = " ".join(nombres.split())
-        if not nombres:
-            raise DatoInvalidoError("Los nombres son obligatorios.")
-        if not all(letra.isalpha() or letra == " " for letra in nombres):
-            raise DatoInvalidoError("Los nombres solo pueden tener letras y espacios.")
+        Cliente.validar_nombres(nombres)
 
         self.__dni = dni
         self.__nombres = nombres
@@ -23,6 +19,39 @@ class Cliente:
         self.telefono = telefono
         self.correo = correo
         self.direccion = direccion
+
+    # ---------- Reglas de validación (las usan el constructor, los setters
+    # ---------- y las pantallas para volver a pedir un dato mal escrito)
+
+    @staticmethod
+    def validar_dni(valor):
+        if len(valor) != 8 or not valor.isdigit():
+            raise DatoInvalidoError("El DNI debe tener 8 dígitos.")
+
+    @staticmethod
+    def validar_nombres(valor):
+        valor = " ".join(valor.split())
+        if not valor:
+            raise DatoInvalidoError("Los nombres son obligatorios.")
+        if not all(letra.isalpha() or letra == " " for letra in valor):
+            raise DatoInvalidoError("Los nombres solo pueden tener letras y espacios.")
+
+    @staticmethod
+    def validar_telefono(valor):
+        if len(valor) != 9 or not valor.isdigit():
+            raise DatoInvalidoError("El teléfono debe tener 9 dígitos.")
+
+    @staticmethod
+    def validar_correo(valor):
+        if "@" not in valor or "." not in valor.split("@")[-1]:
+            raise DatoInvalidoError("Correo inválido (ejemplo: nombre@correo.com).")
+
+    @staticmethod
+    def validar_direccion(valor):
+        if len((valor or "").strip()) > 100:
+            raise DatoInvalidoError("La dirección admite hasta 100 caracteres.")
+
+    # ---------------------------- Propiedades ----------------------------
 
     @property
     def dni(self):
@@ -40,8 +69,7 @@ class Cliente:
 
     @telefono.setter
     def telefono(self, valor):
-        if len(valor) != 9 or not valor.isdigit():
-            raise DatoInvalidoError("El teléfono debe tener 9 dígitos.")
+        Cliente.validar_telefono(valor)
         self.__telefono = valor
 
     @property
@@ -50,8 +78,7 @@ class Cliente:
 
     @correo.setter
     def correo(self, valor):
-        if "@" not in valor or "." not in valor.split("@")[-1]:
-            raise DatoInvalidoError("Correo inválido.")
+        Cliente.validar_correo(valor)
         self.__correo = valor
 
     @property
@@ -60,10 +87,8 @@ class Cliente:
 
     @direccion.setter
     def direccion(self, valor):
-        valor = (valor or "").strip()
-        if len(valor) > 100:
-            raise DatoInvalidoError("La dirección admite hasta 100 caracteres.")
-        self.__direccion = valor
+        Cliente.validar_direccion(valor)
+        self.__direccion = (valor or "").strip()
 
     def actualizar_contacto(self, telefono, correo, direccion):
         # Se valida todo antes de cambiar nada (no queda a medias).
