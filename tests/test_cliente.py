@@ -94,6 +94,14 @@ class TestClientesYReportes(PruebaConCSV):
         self.assertEqual(deudores[0][0].nombres, "Ana")
         self.assertAlmostEqual(deudores[0][1], 833.33, places=2)
 
+    def test_dni_se_valida_al_inicio(self):
+        with self.assertRaises(DatoInvalidoError):
+            self.ctrl.verificar_dni_disponible("123")
+        with self.assertRaises(RegistroDuplicadoError):
+            self.ctrl.verificar_dni_disponible("12345678")
+
+    
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -12,8 +12,10 @@ class ClienteView:
     def registrar(self):
         print("\n--- Registrar cliente ---")
         try:
+            dni = pedir_texto("DNI: ")
+            self._ctrl.verificar_dni_disponible(dni)  # avisa antes de pedir lo demás
             cliente = self._ctrl.registrar(
-                pedir_texto("DNI: "),
+                dni,
                 pedir_texto("Nombres: "),
                 pedir_texto("Teléfono: "),
                 pedir_texto("Correo: "),
