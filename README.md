@@ -26,7 +26,6 @@ se guarda su hash SHA-256. Para salir del programa, deja el usuario vacío y
 presiona Enter en el inicio de sesión.
 
 Los datos se guardan en archivos CSV dentro de `data/` (no se suben a GitHub).
-Si ejecutaste una versión anterior, borra los CSV de `data/` antes de probar.
 
 ## Cómo correr las pruebas
 
