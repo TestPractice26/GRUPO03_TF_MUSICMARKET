@@ -1,6 +1,7 @@
 """Pantalla P04 – Clientes (HU03, HU09).  Responsable: Clark Rios."""
 
-from src.utils.entradas import pedir_texto
+from src.models.cliente import Cliente
+from src.utils.entradas import pedir_texto, pedir_validado
 from src.utils.excepciones import MusicMarketError
 
 
@@ -12,12 +13,15 @@ class ClienteView:
     def registrar(self):
         print("\n--- Registrar cliente ---")
         try:
+            # Cada dato se vuelve a pedir hasta que sea válido.
+            dni = pedir_validado("DNI: ", self._ctrl.verificar_dni_disponible)
             cliente = self._ctrl.registrar(
-                pedir_texto("DNI: "),
-                pedir_texto("Nombres: "),
-                pedir_texto("Teléfono: "),
-                pedir_texto("Correo: "),
-                pedir_texto("Dirección: ", obligatorio=False))
+                dni,
+                pedir_validado("Nombres: ", Cliente.validar_nombres),
+                pedir_validado("Teléfono: ", Cliente.validar_telefono),
+                pedir_validado("Correo: ", Cliente.validar_correo),
+                pedir_validado("Dirección: ", Cliente.validar_direccion,
+                               obligatorio=False))
             print(f"Cliente registrado: {cliente}")
         except MusicMarketError as error:
             print(f"Error: {error}")
@@ -37,9 +41,10 @@ class ClienteView:
             print(cliente)
             self._ctrl.actualizar_contacto(
                 cliente.dni,
-                pedir_texto("Nuevo teléfono: "),
-                pedir_texto("Nuevo correo: "),
-                pedir_texto("Nueva dirección: ", obligatorio=False))
+                pedir_validado("Nuevo teléfono: ", Cliente.validar_telefono),
+                pedir_validado("Nuevo correo: ", Cliente.validar_correo),
+                pedir_validado("Nueva dirección: ", Cliente.validar_direccion,
+                               obligatorio=False))
             print("Cliente actualizado.")
         except MusicMarketError as error:
             print(f"Error: {error}")
