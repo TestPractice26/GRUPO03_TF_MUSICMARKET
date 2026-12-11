@@ -1,14 +1,36 @@
-class PrecioInvalidoException(Exception): 
-    """Se dispara si el precio ingresado es menor o igual a cero (HU01).""" 
-    def __init__(self, mensaje="El precio del instrumento debe ser mayor a S/. 0.00"):
-        super().__init__(mensaje)
+"""Excepciones propias del sistema (S6: Manejo de Excepciones).
 
-class StockInsuficienteException(Exception):
-    """Se dispara si se intenta vender más unidades de las disponibles en inventario (HU04)."""
-    def __init__(self, mensaje="No hay stock suficiente en almacén para completar la venta."):
-        super().__init__(mensaje)
-        
-class DniDuplicadoException(Exception):
-    """Se dispara si se intenta registrar un cliente con un DNI ya existente (HU03)."""
-    def __init__(self, mensaje="Ya existe un cliente registrado con el mismo DNI."):
-        super().__init__(mensaje)
+Responsable: Clark Rios.
+
+Todas heredan de MusicMarketError, así las vistas pueden capturar
+cualquier error del negocio con un solo `except MusicMarketError`.
+"""
+
+
+class MusicMarketError(Exception):
+    """Error base del sistema Music Market."""
+
+
+class DatoInvalidoError(MusicMarketError):
+    """Un dato ingresado no cumple las reglas (precio, DNI, correo...)."""
+
+
+class RegistroDuplicadoError(MusicMarketError):
+    """Se intenta registrar algo cuya clave ya existe."""
+
+
+class RegistroNoEncontradoError(MusicMarketError):
+    """No existe el producto, cliente, venta o cuota buscado."""
+
+
+class StockInsuficienteError(MusicMarketError):
+    """No hay unidades suficientes para la venta."""
+
+
+class CredencialesInvalidasError(MusicMarketError):
+    """Usuario o contraseña incorrectos."""
+
+
+class OperacionNoPermitidaError(MusicMarketError):
+    """La operación viola una regla del negocio
+    (p. ej. eliminar un producto con ventas o pagar una cuota ya pagada)."""
